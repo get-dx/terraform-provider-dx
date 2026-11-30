@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- `dx_entity` now removes an entity from state when it was deleted outside Terraform, instead of failing every plan with a 404.
+
 ## [0.12.0] - 2026-11-05
 
 ### Added
