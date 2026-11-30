@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fixed `Provider produced inconsistent result after apply` when adding a level, check group, or check to an existing `dx_scorecard`. New elements now plan their `id` as known after apply instead of null.
 - Fixed `Provider produced inconsistent result after apply` and perpetual diffs when the DX API returned a `dx_entity`'s aliases in a different order than configured.
+- Fixed `Provider produced inconsistent result after apply` (`element ... has vanished`) when a new level, check group, or check on a `dx_scorecard` uses a map key that is not the snake-cased form of its `name`. New elements are now matched to their configured key by name.
+- `dx_entity` now removes an entity from state when it was deleted outside Terraform, instead of failing every plan with a 404.
 
 ### Changed
 
