@@ -11,11 +11,13 @@ type Client struct {
 	version    string
 }
 
-func NewClient(baseURL, token, version string) *Client {
+func NewClient(baseURL, token, version string, maxRetries int) *Client {
 	return &Client{
-		baseURL:    baseURL,
-		token:      token,
-		httpClient: http.DefaultClient,
-		version:    version,
+		baseURL: baseURL,
+		token:   token,
+		httpClient: &http.Client{
+			Transport: newRetryTransport(http.DefaultTransport, maxRetries),
+		},
+		version: version,
 	}
 }
