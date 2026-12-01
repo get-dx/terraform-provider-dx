@@ -15,7 +15,7 @@ func TestGetEntityNotFound(t *testing.T) {
 	}))
 	defer server.Close()
 
-	_, err := NewClient(server.URL, "token", "test").GetEntity(context.Background(), "gone")
+	_, err := NewClient(server.URL, "token", "test", DefaultMaxRetries).GetEntity(context.Background(), "gone")
 	var notFound *EntityNotFoundError
 	if !errors.As(err, &notFound) || notFound.Identifier != "gone" {
 		t.Fatalf("want EntityNotFoundError for gone, got %v", err)

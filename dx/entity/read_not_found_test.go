@@ -21,7 +21,7 @@ func TestReadRemovesDeletedEntity(t *testing.T) {
 	}))
 	defer server.Close()
 
-	r := &EntityResource{client: dxapi.NewClient(server.URL, "token", "test")}
+	r := &EntityResource{client: dxapi.NewClient(server.URL, "token", "test", dxapi.DefaultMaxRetries)}
 	var schemaResp resource.SchemaResponse
 	r.Schema(ctx, resource.SchemaRequest{}, &schemaResp)
 

@@ -11,10 +11,12 @@ import (
 	"terraform-provider-dx/dx/relationedge"
 	"terraform-provider-dx/dx/scorecard"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 )
@@ -44,7 +46,8 @@ type DxProvider struct {
 
 // DxProviderModel describes the provider data model.
 type DxProviderModel struct {
-	ApiToken types.String `tfsdk:"api_token"`
+	ApiToken   types.String `tfsdk:"api_token"`
+	MaxRetries types.Int64  `tfsdk:"max_retries"`
 }
 
 func (p *DxProvider) Metadata(ctx context.Context, req provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -59,6 +62,13 @@ func (p *DxProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *p
 				Description: "DX Web API token for authentication.",
 				Optional:    true,
 				Sensitive:   true,
+			},
+			"max_retries": schema.Int64Attribute{
+				Description: "Maximum number of times to retry a request that the DX Web API rejects with a rate limit error (HTTP 429). Must be between 0 and 10. Defaults to `2`. Set to `0` to fail immediately.",
+				Optional:    true,
+				Validators: []validator.Int64{
+					int64validator.Between(0, 10),
+				},
 			},
 		},
 	}
@@ -94,7 +104,12 @@ func (p *DxProvider) Configure(ctx context.Context, req provider.ConfigureReques
 	if baseURL == "" {
 		baseURL = "https://api.getdx.com"
 	}
-	client := dxapi.NewClient(baseURL, token, p.Version)
+	maxRetries := dxapi.DefaultMaxRetries
+	if !config.MaxRetries.IsNull() && !config.MaxRetries.IsUnknown() {
+		maxRetries = int(config.MaxRetries.ValueInt64())
+	}
+
+	client := dxapi.NewClient(baseURL, token, p.Version, maxRetries)
 	// p.client = client
 
 	resp.ResourceData = client
