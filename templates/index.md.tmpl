@@ -13,4 +13,8 @@ Interact with the DX Web API and declaratively manage Service Cloud resources.
 
 {{tffile "examples/provider/provider.tf"}}
 
+## Configuration
+
+- `max_retries`: When a request hits the DX Web API rate limit, the provider waits for the duration in the `Retry-After` response header (usually about 60 seconds) and retries it, up to 2 times by default. Set `max_retries = 0` to fail immediately instead.
+
 {{ .SchemaMarkdown | trimspace }}
