@@ -32,7 +32,7 @@ func TestRelationEdgeExistsPaginates(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client := NewClient(server.URL, "token", "test")
+	client := NewClient(server.URL, "token", "test", DefaultMaxRetries)
 
 	exists, err := client.RelationEdgeExists(context.Background(), "rel", "src", "b")
 	if err != nil {
@@ -67,7 +67,7 @@ func TestRelationEdgeExistsNotFound(t *testing.T) {
 			}))
 			defer server.Close()
 
-			client := NewClient(server.URL, "token", "test")
+			client := NewClient(server.URL, "token", "test", DefaultMaxRetries)
 			exists, err := client.RelationEdgeExists(context.Background(), "rel", "src", "tgt")
 			if err != nil {
 				t.Fatalf("unexpected error: %s", err)
@@ -86,7 +86,7 @@ func TestRelationEdgeExistsOtherError(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client := NewClient(server.URL, "token", "test")
+	client := NewClient(server.URL, "token", "test", DefaultMaxRetries)
 	_, err := client.RelationEdgeExists(context.Background(), "rel", "src", "tgt")
 
 	var apiErr *RelationEdgeAPIError
@@ -108,7 +108,7 @@ func TestAddRelationEdge(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client := NewClient(server.URL, "token", "test")
+	client := NewClient(server.URL, "token", "test", DefaultMaxRetries)
 	if err := client.AddRelationEdge(context.Background(), "rel", "src", "tgt"); err != nil {
 		t.Fatalf("unexpected error: %s", err)
 	}
@@ -132,7 +132,7 @@ func TestAddRelationEdgeError(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client := NewClient(server.URL, "token", "test")
+	client := NewClient(server.URL, "token", "test", DefaultMaxRetries)
 	err := client.AddRelationEdge(context.Background(), "rel", "src", "tgt")
 
 	var apiErr *RelationEdgeAPIError
@@ -153,7 +153,7 @@ func TestRemoveRelationEdgeTreatsNotFoundAsSuccess(t *testing.T) {
 			}))
 			defer server.Close()
 
-			client := NewClient(server.URL, "token", "test")
+			client := NewClient(server.URL, "token", "test", DefaultMaxRetries)
 			if err := client.RemoveRelationEdge(context.Background(), "rel", "src", "tgt"); err != nil {
 				t.Fatalf("unexpected error: %s", err)
 			}
@@ -168,7 +168,7 @@ func TestRemoveRelationEdgeOtherError(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client := NewClient(server.URL, "token", "test")
+	client := NewClient(server.URL, "token", "test", DefaultMaxRetries)
 	if err := client.RemoveRelationEdge(context.Background(), "rel", "src", "tgt"); err == nil {
 		t.Fatal("expected error")
 	}
