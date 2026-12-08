@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [0.13.0] - 2026-12-08
+
+### Added
+
+- Added the optional `max_retries` provider attribute (default `2`, maximum `10`) to control how many times a request rejected with `429 Too Many Requests` is retried. Set it to `0` to fail immediately.
+
 ### Fixed
 
-- Requests that the DX Web API rejects with `429 Too Many Requests` are now retried after the `Retry-After` duration instead of failing the plan or apply. Use the new optional `max_retries` provider attribute (default `2`, maximum `10`) to change the number of retries, or set it to `0` to fail immediately. ([#74](https://github.com/get-dx/terraform-provider-dx/issues/74))
+- Requests that the DX Web API rejects with `429 Too Many Requests` are now retried after the `Retry-After` duration instead of failing the plan or apply. ([#74](https://github.com/get-dx/terraform-provider-dx/issues/74))
 - `dx_entity` now removes an entity from state when it was deleted outside Terraform, instead of failing every plan with a 404.
 - Fixed `Provider produced inconsistent result after apply` when adding a level, check group, or check to an existing `dx_scorecard`. New elements now plan their `id` as known after apply instead of null.
 
@@ -240,6 +246,7 @@ Initial published release.
 - Provider
 - `dx_scorecard` resource
 
+[0.13.0]: https://github.com/get-dx/terraform-provider-dx/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/get-dx/terraform-provider-dx/compare/v0.11.5...v0.12.0
 [0.11.5]: https://github.com/get-dx/terraform-provider-dx/compare/v0.11.4...v0.11.5
 [0.11.4]: https://github.com/get-dx/terraform-provider-dx/compare/v0.11.3...v0.11.4
