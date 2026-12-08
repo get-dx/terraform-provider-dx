@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Requests that the DX Web API rejects with `429 Too Many Requests` are now retried after the `Retry-After` duration instead of failing the plan or apply. Use the new optional `max_retries` provider attribute (default `2`, maximum `10`) to change the number of retries, or set it to `0` to fail immediately. ([#74](https://github.com/get-dx/terraform-provider-dx/issues/74))
 - `dx_entity` now removes an entity from state when it was deleted outside Terraform, instead of failing every plan with a 404.
+- Fixed `Provider produced inconsistent result after apply` (`element ... has vanished`) when a new level, check group, or check on a `dx_scorecard` uses a map key that is not the snake-cased form of its `name`. New elements are now matched to their configured key by name.
 
 ## [0.12.0] - 2026-11-05
 

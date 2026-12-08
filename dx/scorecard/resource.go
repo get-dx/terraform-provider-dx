@@ -540,8 +540,11 @@ func responseBodyToModel(ctx context.Context, apiResp *dxapi.APIResponse, state 
 
 		// Build ID-to-key lookup from old plan for stable matching
 		levelIdToKey := make(map[string]string)
+		newLevelNameToKey := make(map[string]string)
 		for key, level := range oldPlan.Levels {
-			if !level.Id.IsNull() {
+			if level.Id.IsNull() || level.Id.IsUnknown() {
+				newLevelNameToKey[level.Name.ValueString()] = key
+			} else {
 				levelIdToKey[level.Id.ValueString()] = key
 			}
 		}
@@ -551,6 +554,8 @@ func responseBodyToModel(ctx context.Context, apiResp *dxapi.APIResponse, state 
 			levelKey := nameToKey(ctx, levelName)
 
 			if key, ok := levelIdToKey[*lvl.Id]; ok {
+				levelKey = key
+			} else if key, ok := newLevelNameToKey[levelName]; ok {
 				levelKey = key
 			}
 
@@ -573,8 +578,11 @@ func responseBodyToModel(ctx context.Context, apiResp *dxapi.APIResponse, state 
 
 		// Build ID-to-key lookup from old plan for stable matching
 		checkGroupIdToKey := make(map[string]string)
+		newGroupNameToKey := make(map[string]string)
 		for key, group := range oldPlan.CheckGroups {
-			if !group.Id.IsNull() {
+			if group.Id.IsNull() || group.Id.IsUnknown() {
+				newGroupNameToKey[group.Name.ValueString()] = key
+			} else {
 				checkGroupIdToKey[group.Id.ValueString()] = key
 			}
 		}
@@ -584,6 +592,8 @@ func responseBodyToModel(ctx context.Context, apiResp *dxapi.APIResponse, state 
 			groupKey := nameToKey(ctx, groupName)
 
 			if key, ok := checkGroupIdToKey[*grp.Id]; ok {
+				groupKey = key
+			} else if key, ok := newGroupNameToKey[groupName]; ok {
 				groupKey = key
 			}
 
@@ -623,8 +633,11 @@ func responseBodyToModel(ctx context.Context, apiResp *dxapi.APIResponse, state 
 	// Update the state.Checks
 	// Build ID-to-key lookup from old plan for stable matching
 	checkIdToKey := make(map[string]string)
+	newCheckNameToKey := make(map[string]string)
 	for key, check := range oldPlan.Checks {
-		if !check.Id.IsNull() {
+		if check.Id.IsNull() || check.Id.IsUnknown() {
+			newCheckNameToKey[check.Name.ValueString()] = key
+		} else {
 			checkIdToKey[check.Id.ValueString()] = key
 		}
 	}
@@ -634,9 +647,12 @@ func responseBodyToModel(ctx context.Context, apiResp *dxapi.APIResponse, state 
 		var levelKey *string = nil
 		var checkGroupKey *string = nil
 
-		// Find the previous check by matching on ID
+		// Find the previous check by matching on ID, then new checks by name
 		var prevCheck *CheckModel
 		checkKey := nameToKey(ctx, *chk.Name)
+		if key, ok := newCheckNameToKey[*chk.Name]; ok {
+			checkKey = key
+		}
 		if chk.Id != nil {
 			if key, ok := checkIdToKey[*chk.Id]; ok {
 				checkKey = key
