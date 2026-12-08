@@ -43,6 +43,14 @@ type APIDomain struct {
 	Identifier string `json:"identifier"`
 }
 
+type EntityNotFoundError struct {
+	Identifier string
+}
+
+func (e *EntityNotFoundError) Error() string {
+	return fmt.Sprintf("entity not found: %s", e.Identifier)
+}
+
 type APIAlias struct {
 	Identifier         string  `json:"identifier"`
 	InstanceIdentifier *string `json:"instance_identifier,omitempty"`
@@ -187,6 +195,10 @@ func (c *Client) GetEntity(ctx context.Context, identifier string) (*APIEntityRe
 		return nil, fmt.Errorf("making HTTP request: %w", err)
 	}
 	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusNotFound {
+		return nil, &EntityNotFoundError{Identifier: identifier}
+	}
 
 	if resp.StatusCode != http.StatusOK {
 		body, err := io.ReadAll(resp.Body)
