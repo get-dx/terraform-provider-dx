@@ -2,7 +2,7 @@ terraform {
   required_providers {
     dx = {
       source  = "registry.terraform.io/get-dx/dx"
-      version = "~> 0.12.0"
+      version = "~> 0.13.0"
     }
   }
 }
