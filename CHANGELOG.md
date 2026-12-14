@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Fixed
+
+- Fixed `Provider produced inconsistent result after apply` and perpetual diffs when the DX API returned a `dx_entity`'s aliases in a different order than configured.
+
 ## [0.13.0] - 2026-12-08
 
 ### Added
