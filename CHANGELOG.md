@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed `Provider produced inconsistent result after apply` (`element ... has vanished`) when a new level, check group, or check on a `dx_scorecard` uses a map key that is not the snake-cased form of its `name`. New elements are now matched to their configured key by name.
 - Fixed `Provider produced inconsistent result after apply` and perpetual diffs when the DX API returned a `dx_entity`'s aliases in a different order than configured.
 
 ## [0.13.0] - 2026-12-08

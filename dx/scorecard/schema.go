@@ -138,7 +138,7 @@ func ScorecardSchema() map[string]schema.Attribute {
 		},
 		"levels": schema.MapNestedAttribute{
 			Optional:    true,
-			Description: "The levels that can be achieved in this scorecard (levels scorecards only). Each map key must be the snake-cased form of that level's `name` — e.g. `fully_compliant` for a level named \"Fully Compliant\". Names containing digits gain a separator, so a level named \"P1 Alerts\" requires the key `p_1_alerts`.",
+			Description: "The levels that can be achieved in this scorecard (levels scorecards only). Each map key should be the snake-cased form of that level's `name` — e.g. `fully_compliant` for a level named \"Fully Compliant\". Names containing digits gain a separator, so a level named \"P1 Alerts\" requires the key `p_1_alerts`. Import derives keys this way. **Warning:** changing the key of an existing level, or using other keys after an import, deletes the level in DX and creates a new one. Its history is lost and cannot be recovered.",
 			NestedObject: schema.NestedAttributeObject{
 				Attributes: LevelSchema(),
 			},
@@ -147,7 +147,7 @@ func ScorecardSchema() map[string]schema.Attribute {
 		// Conditionally required for points-based scorecards
 		"check_groups": schema.MapNestedAttribute{
 			Optional:    true,
-			Description: "Groups of checks, to help organize the scorecard for entity owners (points scorecards only). Each map key must be the snake-cased form of that check group's `name` — e.g. `ai_readiness` for a check group named \"AI Readiness\". Names containing digits gain a separator, so a check group named \"P1 Alerts\" requires the key `p_1_alerts`.",
+			Description: "Groups of checks, to help organize the scorecard for entity owners (points scorecards only). Each map key should be the snake-cased form of that check group's `name` — e.g. `ai_readiness` for a check group named \"AI Readiness\". Names containing digits gain a separator, so a check group named \"P1 Alerts\" requires the key `p_1_alerts`. Import derives keys this way. **Warning:** changing the key of an existing check group, or using other keys after an import, deletes the check group in DX and creates a new one. Its history is lost and cannot be recovered.",
 			NestedObject: schema.NestedAttributeObject{
 				Attributes: CheckGroupSchema(),
 			},
@@ -184,7 +184,7 @@ func ScorecardSchema() map[string]schema.Attribute {
 		// For now, all check field are required. This may change in the future.
 		"checks": schema.MapNestedAttribute{
 			Optional:    true,
-			Description: "List of checks that are applied to entities in the scorecard. Each map key must be the snake-cased form of that check's `name` — e.g. `bronze_checks` for a check named \"Bronze Checks\". Names containing digits gain a separator, so a check named \"P1 Alerts\" requires the key `p_1_alerts`.",
+			Description: "List of checks that are applied to entities in the scorecard. Each map key should be the snake-cased form of that check's `name` — e.g. `bronze_checks` for a check named \"Bronze Checks\". Names containing digits gain a separator, so a check named \"P1 Alerts\" requires the key `p_1_alerts`. Import derives keys this way. **Warning:** changing the key of an existing check, or using other keys after an import, deletes the check in DX and creates a new one. Its history is lost and cannot be recovered.",
 			NestedObject: schema.NestedAttributeObject{
 				Attributes: CheckSchema(),
 			},
@@ -195,6 +195,11 @@ func ScorecardSchema() map[string]schema.Attribute {
 func (r *ScorecardResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
 		Description: "Manages a DX Scorecard.",
-		Attributes:  ScorecardSchema(),
+		MarkdownDescription: "Manages a DX Scorecard.\n\n" +
+			"~> **Warning:** Levels, check groups, and checks are matched to the existing ones in DX by their map key. " +
+			"Changing a key deletes that element in DX and creates a new one, and its history is lost for good. " +
+			"Import derives keys from the snake-cased `name`, so applying a configuration with other keys after an import has the same effect. " +
+			"Check the plan for removed and added keys before you apply.",
+		Attributes: ScorecardSchema(),
 	}
 }

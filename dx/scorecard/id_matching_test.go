@@ -259,3 +259,78 @@ func TestResponseBodyToModelEntityFilterTypeIdentifiersOrder(t *testing.T) {
 		})
 	}
 }
+
+// TestResponseBodyToModelKeepsConfiguredKeysForNewElements verifies that new
+// levels, check groups, and checks keep their configured key when it differs
+// from the snake-cased name, and that new checks keep their grouping key.
+func TestResponseBodyToModelKeepsConfiguredKeysForNewElements(t *testing.T) {
+	ctx := context.Background()
+
+	strPtr := func(s string) *string { return &s }
+	int32Ptr := func(i int32) *int32 { return &i }
+
+	oldPlan := &ScorecardModel{
+		Type:             types.StringValue("POINTS"),
+		EntityFilterType: types.StringValue("entity_types"),
+		CheckGroups: map[string]CheckGroupModel{
+			"operate": {Id: types.StringValue("g1"), Name: types.StringValue("Operate"), Ordering: types.Int32Value(0)},
+			"pentest": {Id: types.StringUnknown(), Name: types.StringValue("Pentest / bug bounty"), Ordering: types.Int32Value(1)},
+		},
+		Checks: map[string]CheckModel{
+			"existing": {
+				Id:                     types.StringValue("c1"),
+				Name:                   types.StringValue("Existing check"),
+				ScorecardCheckGroupKey: types.StringValue("operate"),
+			},
+			"no_open_findings": {
+				Id:                     types.StringUnknown(),
+				Name:                   types.StringValue("No open pentest/bug bounty findings"),
+				ScorecardCheckGroupKey: types.StringValue("pentest"),
+			},
+		},
+	}
+
+	apiResp := &dxapi.APIResponse{
+		Scorecard: dxapi.APIScorecard{
+			Id:               "scorecard-1",
+			Name:             "Security",
+			Type:             "POINTS",
+			EntityFilterType: "entity_types",
+			CheckGroups: []*dxapi.APICheckGroup{
+				{Id: strPtr("g1"), Name: strPtr("Operate"), Ordering: int32Ptr(0)},
+				{Id: strPtr("g2"), Name: strPtr("Pentest / bug bounty"), Ordering: int32Ptr(1)},
+			},
+			Checks: []*dxapi.APICheck{
+				{Id: strPtr("c1"), Name: strPtr("Existing check"), Sql: strPtr("SELECT 1")},
+				{Id: strPtr("c2"), Name: strPtr("No open pentest/bug bounty findings"), Sql: strPtr("SELECT 2")},
+			},
+		},
+	}
+
+	state := &ScorecardModel{}
+	responseBodyToModel(ctx, apiResp, state, oldPlan)
+
+	for key, id := range map[string]string{"operate": "g1", "pentest": "g2"} {
+		if got, ok := state.CheckGroups[key]; !ok || got.Id.ValueString() != id {
+			t.Errorf("check_groups[%q]: want id %q, got %v (present: %v)", key, id, got.Id, ok)
+		}
+	}
+	for key, want := range map[string][2]string{"existing": {"c1", "operate"}, "no_open_findings": {"c2", "pentest"}} {
+		got, ok := state.Checks[key]
+		if !ok {
+			t.Errorf("checks[%q]: missing, got keys %v", key, keys(state.Checks))
+			continue
+		}
+		if got.Id.ValueString() != want[0] || got.ScorecardCheckGroupKey.ValueString() != want[1] {
+			t.Errorf("checks[%q]: want id %q group %q, got id %v group %v", key, want[0], want[1], got.Id, got.ScorecardCheckGroupKey)
+		}
+	}
+}
+
+func keys[V any](m map[string]V) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	return out
+}
