@@ -7,10 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+## [0.14.0] - 2026-12-14
+
 ### Fixed
 
 - Fixed `Provider produced inconsistent result after apply` (`element ... has vanished`) when a new level, check group, or check on a `dx_scorecard` uses a map key that is not the snake-cased form of its `name`. New elements are now matched to their configured key by name.
 - Fixed `Provider produced inconsistent result after apply` and perpetual diffs when the DX API returned a `dx_entity`'s aliases in a different order than configured.
+
+### Changed
+
+- Docs: `scorecard_level_key` and `scorecard_check_group_key` on `dx_scorecard` checks are now described as matching the map key of the level or check group, not the snake-cased form of its name.
 
 ## [0.13.0] - 2026-12-08
 
@@ -251,6 +257,7 @@ Initial published release.
 - Provider
 - `dx_scorecard` resource
 
+[0.14.0]: https://github.com/get-dx/terraform-provider-dx/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/get-dx/terraform-provider-dx/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/get-dx/terraform-provider-dx/compare/v0.11.5...v0.12.0
 [0.11.5]: https://github.com/get-dx/terraform-provider-dx/compare/v0.11.4...v0.11.5
