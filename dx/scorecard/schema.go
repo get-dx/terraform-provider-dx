@@ -70,10 +70,10 @@ func CheckSchema() map[string]schema.Attribute {
 		"published":          schema.BoolAttribute{Required: true},
 
 		// Fields for level-based scorecards
-		"scorecard_level_key": schema.StringAttribute{Optional: true, Description: "The key of the level that this check belongs to (levels scorecards only). This must match the snake cased name of the level, e.g. \"fully_compliant\" for a level named \"Fully Compliant\"."},
+		"scorecard_level_key": schema.StringAttribute{Optional: true, Description: "The key of the level that this check belongs to (levels scorecards only). This must match that level's map key in `levels`, e.g. \"fully_compliant\" for a level declared as `levels = { fully_compliant = { ... } }`."},
 
 		// Fields for points-based scorecards
-		"scorecard_check_group_key": schema.StringAttribute{Optional: true, Description: "The key of the check group that this check belongs to (points scorecards only). This must match the snake cased name of the check group, e.g. \"ai_readiness\" for a check group named \"AI Readiness\"."},
+		"scorecard_check_group_key": schema.StringAttribute{Optional: true, Description: "The key of the check group that this check belongs to (points scorecards only). This must match that check group's map key in `check_groups`, e.g. \"ai_readiness\" for a check group declared as `check_groups = { ai_readiness = { ... } }`."},
 		"points":                    schema.Int32Attribute{Optional: true},
 	}
 }
